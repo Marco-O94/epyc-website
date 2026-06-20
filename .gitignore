@@ -1,0 +1,42 @@
+# ── OS / editor ──
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# ── Secrets / local config ──
+wordpress/wp-config.php
+.env
+.env.*
+
+# ── WordPress core (reproducible from official image) ──
+wordpress/wp-admin/
+wordpress/wp-includes/
+wordpress/wp-*.php
+wordpress/index.php
+wordpress/xmlrpc.php
+wordpress/license.txt
+wordpress/readme.html
+!wordpress/wp-config-docker.php
+!wordpress/wp-config-sample.php
+
+# ── wp-content: ignore generated + runtime, keep custom code ──
+wordpress/wp-content/uploads/
+wordpress/wp-content/upgrade/
+wordpress/wp-content/cache/
+wordpress/wp-content/languages/
+wordpress/wp-content/*.php
+!wordpress/wp-content/index.php
+
+# Default / bundled themes (third-party)
+wordpress/wp-content/themes/twentytwentythree/
+wordpress/wp-content/themes/twentytwentyfour/
+wordpress/wp-content/themes/twentytwentyfive/
+
+# Third-party plugins (installed via WP, not our code)
+wordpress/wp-content/plugins/elementor/
+
+# ── Dependencies / build ──
+node_modules/
+vendor/
+*.log

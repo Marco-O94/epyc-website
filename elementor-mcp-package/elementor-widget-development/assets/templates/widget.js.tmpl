@@ -1,0 +1,33 @@
+/* %%TITLE%% — Elementor frontend handler. Handle: cew-%%SLUG%% (dep: elementor-frontend).
+ * Runs on the front end AND in the editor. The hook suffix MUST equal get_name(). */
+( function () {
+	'use strict';
+
+	var reduceMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+	function init%%STUDLY%%( $scope ) {
+		var el = $scope[0].querySelector( '.%%SLUG%%' );
+		if ( ! el ) { return; }
+
+		// In the editor, show the final state instead of replaying on every edit.
+		if ( ( window.elementorFrontend && elementorFrontend.isEditMode() ) || reduceMotion ) {
+			el.classList.add( 'is-done' );
+			return;
+		}
+
+		var io = new IntersectionObserver( function ( entries, obs ) {
+			entries.forEach( function ( entry ) {
+				if ( entry.isIntersecting ) {
+					el.classList.add( 'is-animating' );
+					obs.unobserve( entry.target );
+				}
+			} );
+		}, { threshold: 0.4 } );
+
+		io.observe( el );
+	}
+
+	jQuery( window ).on( 'elementor/frontend/init', function () {
+		elementorFrontend.hooks.addAction( 'frontend/element_ready/%%NAME%%.default', init%%STUDLY%% );
+	} );
+} )();

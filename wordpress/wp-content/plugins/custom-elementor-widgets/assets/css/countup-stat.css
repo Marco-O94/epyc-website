@@ -1,0 +1,36 @@
+/* Count-Up Stat — scoped styles. Handle: cew-countup-stat (auto-registered from this filename).
+ * Colors and typography are driven by the widget's Style controls (selectors); this file
+ * only sets structure, base sizing fallbacks, and the reduced-motion floor. */
+
+.cew-countup-stat {
+	display: block;
+}
+
+.cew-countup-stat__number {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.05em;
+	line-height: 1;
+	font-size: 64px;   /* fallback until the Number typography control overrides it */
+	font-weight: 700;
+}
+
+.cew-countup-stat__value {
+	font-variant-numeric: tabular-nums; /* digits keep width while counting (no jitter) */
+}
+
+.cew-countup-stat__prefix,
+.cew-countup-stat__suffix {
+	font-size: 0.6em; /* relative to the number, so it scales with the typography control */
+}
+
+.cew-countup-stat__label {
+	display: block;
+	margin-top: 8px;
+}
+
+/* The count-up is JS-driven (textContent updates, not CSS-animated), so the real
+   reduced-motion guard is in countup-stat.js. This only neutralizes any future CSS transition. */
+@media (prefers-reduced-motion: reduce) {
+	.cew-countup-stat__value { transition: none !important; }
+}

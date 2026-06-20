@@ -1,0 +1,49 @@
+<?php
+/**
+ * Plugin Name: %%PLUGIN_NAME%%
+ * Description: Custom Elementor widgets (real Widget_Base classes) for this site.
+ * Version: 1.0.0
+ * Author: %%PLUGIN_NAME%%
+ * Text Domain: %%PLUGIN_SLUG%%
+ * Requires Plugins: elementor
+ *
+ * @package %%PLUGIN_SLUG%%
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( '%%CONST_PREFIX%%_VERSION', '1.0.0' );
+define( '%%CONST_PREFIX%%_PATH', plugin_dir_path( __FILE__ ) );
+define( '%%CONST_PREFIX%%_URL', plugin_dir_url( __FILE__ ) );
+
+/**
+ * Boot only after Elementor is loaded, so \Elementor\Widget_Base exists.
+ */
+function %%CONST_LOWER%%_bootstrap() {
+	if ( defined( 'ELEMENTOR_VERSION' ) && version_compare( ELEMENTOR_VERSION, '3.5.0', '<' ) ) {
+		add_action( 'admin_notices', function () {
+			echo '<div class="notice notice-warning"><p>' .
+				esc_html__( '%%PLUGIN_NAME%% needs Elementor 3.5 or newer.', '%%PLUGIN_SLUG%%' ) .
+				'</p></div>';
+		} );
+		return;
+	}
+
+	require_once %%CONST_PREFIX%%_PATH . 'includes/class-%%CONST_LOWER%%-loader.php';
+	%%LOADER_CLASS%%::instance();
+}
+add_action( 'elementor/loaded', '%%CONST_LOWER%%_bootstrap' );
+
+/**
+ * If Elementor is missing entirely, tell the admin instead of failing silently.
+ */
+add_action( 'admin_notices', function () {
+	if ( did_action( 'elementor/loaded' ) || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+	echo '<div class="notice notice-warning"><p>' .
+		esc_html__( '%%PLUGIN_NAME%% requires Elementor to be installed and active.', '%%PLUGIN_SLUG%%' ) .
+		'</p></div>';
+} );

@@ -1,0 +1,20 @@
+/* %%TITLE%% — scoped styles. Handle: cew-%%SLUG%% (auto-registered from this filename). */
+
+.%%SLUG%% {
+	/* layout / base styles */
+}
+
+.%%SLUG%%__title {
+	margin: 0;
+}
+
+/* Example animation hook (toggle .is-animating from JS, or remove if Tier 1/2).
+.%%SLUG%% { opacity: 0; transform: translateY(16px); }
+.%%SLUG%%.is-animating { animation: %%SLUG%%-rise .6s ease forwards; }
+.%%SLUG%%.is-done { opacity: 1; transform: none; }
+@keyframes %%SLUG%%-rise { to { opacity: 1; transform: none; } }
+*/
+
+@media (prefers-reduced-motion: reduce) {
+	.%%SLUG%% { animation: none !important; transition: none !important; }
+}

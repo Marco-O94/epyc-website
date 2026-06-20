@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "elementor-mcp": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "-u",
+        "www-data",
+        "--network",
+        "epyc_default",
+        "-v",
+        "/Users/marcooliveri/Desktop/Repositories/epyc-website/wordpress:/var/www/html",
+        "-e",
+        "WORDPRESS_DB_HOST=db",
+        "-e",
+        "WORDPRESS_DB_USER=wordpress",
+        "-e",
+        "WORDPRESS_DB_PASSWORD=wordpress",
+        "-e",
+        "WORDPRESS_DB_NAME=wordpress",
+        "wordpress:cli",
+        "wp",
+        "mcp-adapter",
+        "serve",
+        "--server=elementor-mcp",
+        "--user=Admin",
+        "--path=/var/www/html"
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+<?php
+/**
+ * Auto-discovery loader: registers the panel category, per-widget assets, and every
+ * Widget_Base subclass dropped into widgets/. Adding a widget needs no edits here.
+ *
+ * Asset naming: name CSS/JS files WITHOUT the "%%HANDLE_PREFIX%%-" prefix; the registered
+ * handle is "%%HANDLE_PREFIX%%-" + filename, which must equal the widget's get_name()
+ * that get_style_depends()/get_script_depends() return.
+ *
+ * @package %%PLUGIN_SLUG%%
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+final class %%LOADER_CLASS%% {
+
+	const CATEGORY = '%%CATEGORY_SLUG%%';
+	const HANDLE_PREFIX = '%%HANDLE_PREFIX%%-';
+
+	private static $instance = null;
+
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	private function __construct() {
+		add_action( 'elementor/elements/categories_registered', [ $this, 'register_category' ] );
+		add_action( 'elementor/frontend/after_register_styles',  [ $this, 'register_styles' ] );
+		add_action( 'elementor/frontend/after_register_scripts', [ $this, 'register_scripts' ] );
+		add_action( 'elementor/widgets/register', [ $this, 'register_widgets' ] );
+	}
+
+	public function register_category( $elements_manager ) {
+		$elements_manager->add_category( self::CATEGORY, [
+			'title' => esc_html__( '%%CATEGORY_TITLE%%', '%%PLUGIN_SLUG%%' ),
+			'icon'  => 'eicon-flash',
+		] );
+	}
+
+	public function register_styles() {
+		foreach ( glob( %%CONST_PREFIX%%_PATH . 'assets/css/*.css' ) as $file ) {
+			wp_register_style(
+				self::HANDLE_PREFIX . basename( $file, '.css' ),
+				%%CONST_PREFIX%%_URL . 'assets/css/' . basename( $file ),
+				[],
+				%%CONST_PREFIX%%_VERSION
+			);
+		}
+	}
+
+	public function register_scripts() {
+		foreach ( glob( %%CONST_PREFIX%%_PATH . 'assets/js/*.js' ) as $file ) {
+			wp_register_script(
+				self::HANDLE_PREFIX . basename( $file, '.js' ),
+				%%CONST_PREFIX%%_URL . 'assets/js/' . basename( $file ),
+				[ 'elementor-frontend' ],
+				%%CONST_PREFIX%%_VERSION,
+				true
+			);
+		}
+	}
+
+	public function register_widgets( $widgets_manager ) {
+		$before = get_declared_classes();
+
+		foreach ( glob( %%CONST_PREFIX%%_PATH . 'widgets/*.php' ) as $file ) {
+			require_once $file;
+		}
+
+		foreach ( array_diff( get_declared_classes(), $before ) as $class ) {
+			if ( is_subclass_of( $class, '\Elementor\Widget_Base' ) ) {
+				// Skip abstract / non-instantiable base classes a widget file may declare.
+				$ref = new \ReflectionClass( $class );
+				if ( $ref->isInstantiable() ) {
+					$widgets_manager->register( new $class() );
+				}
+			}
+		}
+	}
+}
